@@ -858,6 +858,23 @@ export function mountWindowOverlay() {
     return slotState;
   }
 
+  const cacheLabelSpan = h('span', { className: 'wm-cache-label', text: 'Cache' });
+  const cachePctSpan = h('span', { className: 'wm-cache-pct', text: '--%' });
+  const cacheTopRow = h('span', { className: 'wm-cache-top' }, [cacheLabelSpan, cachePctSpan]);
+  const cacheBarFill = h('span', { className: 'wm-cache-bar-fill' });
+  const cacheBarTrack = h('span', { className: 'wm-cache-bar-track' }, [cacheBarFill]);
+  const cacheSeg = h(
+    'span',
+    {
+      className: 'wm-cache-seg is-empty',
+      'data-metric': 'cache',
+      'aria-label': '缓存命中率',
+      title: '缓存命中率 —',
+    },
+    [cacheTopRow, cacheBarTrack]
+  );
+  const sepCache = h('span', { className: 'wm-cache-sep' });
+
   const capsuleSlots = [
     createCapsuleSlot(0, 'context'),
     createCapsuleSlot(1, 'tps'),
@@ -878,7 +895,7 @@ export function mountWindowOverlay() {
         void fetchTelemetry({ force: true });
       },
     },
-    [capsuleSlots[0].el, sep0, capsuleSlots[1].el, sep1, capsuleSlots[2].el]
+    [cacheSeg, sepCache, capsuleSlots[0].el, sep0, capsuleSlots[1].el, sep1, capsuleSlots[2].el]
   );
   capsuleShadow.appendChild(multiBtn);
   capsuleShadow.appendChild(capsuleBtn);
@@ -1635,6 +1652,29 @@ export function mountWindowOverlay() {
     const showSep1 = visRanks[2] >= 2;
     patchAttr(sep1, 'hidden', !showSep1);
     patchAttr(sep1, 'data-sep-for-rank', showSep1 ? String(visRanks[2]) : '');
+
+    const rawCachePct = slotCtx?.cacheHitPct;
+    const hasCacheData =
+      Boolean(slotCtx?.hasTelemetry) &&
+      slotCtx?.hasActiveConversation !== false &&
+      Number.isFinite(rawCachePct);
+    const cachePct = hasCacheData ? Math.max(0, Math.min(100, Number(rawCachePct))) : 0;
+    const displayBarPct = hasCacheData && cachePct < 4 ? 4 : cachePct;
+    const widthStr = hasCacheData ? `${displayBarPct.toFixed(1)}%` : '0%';
+    if (cacheBarFill.style.width !== widthStr) {
+      cacheBarFill.style.width = widthStr;
+    }
+    patchText(cachePctSpan, hasCacheData ? `${Math.round(cachePct)}%` : '--%');
+    patchClasses(cacheSeg, {
+      'is-empty': !hasCacheData,
+      'tier-good': hasCacheData && cachePct >= 95,
+      'tier-steady': hasCacheData && cachePct >= 85 && cachePct < 95,
+      'tier-warn': hasCacheData && cachePct >= 60 && cachePct < 85,
+      'tier-danger': hasCacheData && cachePct < 60,
+    });
+    const cacheTitle = hasCacheData ? `当前对话缓存命中率 ${cachePct.toFixed(1)}%` : '当前对话暂无缓存数据';
+    patchAttr(cacheSeg, 'title', cacheTitle);
+    patchAttr(cacheSeg, 'aria-label', cacheTitle);
   }
 
   // --- 4. 实时遥测状态绑定（双胶囊与多会话/全景概览浮层全部槽位预占，仅就地更新节点，零布局跳动） ---
@@ -2085,9 +2125,20 @@ export function mountWindowOverlay() {
     lastAutoQuotaPool = autoQuotaPool;
     const quotaPoolChoice = manualQuotaPoolOverride || autoQuotaPool;
     patchClasses(capsuleBtn, { 'is-running': isRunning });
+    const cacheHitPct = hasCurrentConv
+      ? (Number.isFinite(capsuleScopedConv?.latestCacheHitPct)
+          ? capsuleScopedConv.latestCacheHitPct
+          : Number.isFinite(activeConv?.latestCacheHitPct)
+            ? activeConv.latestCacheHitPct
+            : Number.isFinite(activeConv?.sessionCacheHitPct)
+              ? activeConv.sessionCacheHitPct
+              : null)
+      : null;
+
     applyCapsuleSlots(slotKeys, {
       hasTelemetry: true,
       hasActiveConversation: hasCurrentConv,
+      cacheHitPct,
       usedPct,
       dashOffset,
       contextWindowTokens,

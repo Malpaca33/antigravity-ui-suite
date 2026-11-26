@@ -175,6 +175,112 @@
   flex-shrink: 0;
 }
 
+/* 缓存命中率槽位（紧贴上下文圆环左侧，上方 Cache + 百分比，下方四档着色扁平进度条，定宽零抖动） */
+.wm-cache-seg {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 26px;
+  padding-top: 1px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  width: 80px;
+  min-width: 80px;
+  max-width: 80px;
+}
+
+.wm-cache-top {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 72px;
+  height: 15px;
+  line-height: 15px;
+  gap: 4px;
+}
+
+.wm-cache-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 15px;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.wm-cache-pct {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.wm-cache-seg.is-empty .wm-cache-label,
+.wm-cache-seg.is-empty .wm-cache-pct {
+  color: var(--text-muted);
+}
+
+.wm-cache-bar-track {
+  position: relative;
+  width: 72px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-secondary) 24%, transparent);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.wm-cache-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #148838;
+  transition:
+    width var(--dur-normal) var(--ease-fast),
+    background-color var(--dur-fast) var(--ease-fast);
+}
+
+/* 95%+ 深正绿（满血命中） / 85-94.9% 青蓝（稳态） / 60-84.9% 琥珀橙（偏低） / <60% 警示红（缓存断裂/冷启） */
+.wm-cache-seg.tier-good .wm-cache-bar-fill {
+  background: #148838;
+}
+
+.wm-cache-seg.tier-steady .wm-cache-bar-fill {
+  background: #2563eb;
+}
+
+.wm-cache-seg.tier-warn .wm-cache-bar-fill {
+  background: #c2410c;
+}
+
+.wm-cache-seg.tier-danger .wm-cache-bar-fill {
+  background: #c82333;
+}
+
+.wm-cache-seg.tier-danger .wm-cache-pct {
+  color: #c82333;
+}
+
+.wm-cache-seg.tier-warn .wm-cache-pct {
+  color: #c2410c;
+}
+
+.wm-cache-sep {
+  width: 1px;
+  height: 12px;
+  background: color-mix(in srgb, var(--text-secondary) 26%, transparent);
+  flex-shrink: 0;
+}
+
 /* 环形上下文指示器（半径放大为 2×：26px 环 + 5px 间距 + 33px 双行百分比与总窗口额度定宽槽位，零移位 + 光学居中） */
 .wm-ctx-seg {
   justify-content: center;
@@ -631,6 +737,8 @@
   display: none !important;
 }
 
+:host(.wm-capsule-host[data-layout="minimal"]) .wm-cache-seg,
+:host(.wm-capsule-host[data-layout="minimal"]) .wm-cache-sep,
 :host(.wm-capsule-host[data-layout="minimal"]) .wm-cap-slot[data-vis-rank="2"],
 :host(.wm-capsule-host[data-layout="minimal"]) .wm-cap-slot[data-vis-rank="3"],
 :host(.wm-capsule-host[data-layout="minimal"]) .wm-sep[data-sep-for-rank="2"],
@@ -644,6 +752,8 @@
   padding: 0 7px;
 }
 
+:host(.wm-capsule-host[data-layout="ring-only"]) .wm-cache-seg,
+:host(.wm-capsule-host[data-layout="ring-only"]) .wm-cache-sep,
 :host(.wm-capsule-host[data-layout="ring-only"]) .wm-cap-slot[data-vis-rank="2"],
 :host(.wm-capsule-host[data-layout="ring-only"]) .wm-cap-slot[data-vis-rank="3"],
 :host(.wm-capsule-host[data-layout="ring-only"]) .wm-sep[data-sep-for-rank="2"],
