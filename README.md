@@ -76,7 +76,17 @@ Everything updates in place for the **active window only**:
   - Normal (`< 70%`): blue ring (`20%` / `34%` above)
   - Warning (`70% – 87%`): orange ring (`87%` below)
   - Critical (`≥ 88%`): red ring (`93%` above)
-- **New Chat Auto-Reset**: Switching to a New Conversation immediately clears context (`0%`) and speed (`待命`) so previous chats never leak over.
+- **Topbar KV Cache Hit-Rate Bar (`Cache` · 1-Decimal Precision, 4 Color Tiers)**:
+  - Placed directly to the left of the context ring, tracking the active conversation's latest-step cache hit rate and resetting to `--%` on empty chats:
+
+| Cache Hit Rate | Tier Color | Live Topbar HUD |
+| :--- | :--- | :--- |
+| **`≥ 95%`** | **Deep Green** (Full Reuse) | ![Cache 98.9%](assets/hud-cache-good.png) |
+| **`85% – 94.9%`** | **Cobalt Blue** (Steady) | ![Cache 90.8%](assets/hud-cache-steady.png) |
+| **`60% – 84.9%`** | **Amber Orange** (Low) | ![Cache 76.7%](assets/hud-cache-warn.png) |
+| **`< 60%`** | **Alert Red** (Cold / Miss) | ![Cache 24.5%](assets/hud-cache-danger.png) |
+
+- **New Chat Auto-Reset**: Switching to a New Conversation immediately clears cache (`--%`), context (`0%`), and speed (`待命`) so previous chats never leak over.
 
 ---
 

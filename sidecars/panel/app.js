@@ -7993,7 +7993,7 @@ function mountWindowOverlay() {
     if (cacheBarFill.style.width !== widthStr) {
       cacheBarFill.style.width = widthStr;
     }
-    patchText(cachePctSpan, hasCacheData ? `${Math.round(cachePct)}%` : '--%');
+    patchText(cachePctSpan, hasCacheData ? `${cachePct.toFixed(1)}%` : '--%');
     patchClasses(cacheSeg, {
       'is-empty': !hasCacheData,
       'tier-good': hasCacheData && cachePct >= 95,
